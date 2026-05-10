@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบตรวจสอบสารพิษตกค้าง</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f5f8fc, #eef3f8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #1f2937;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      padding: 24px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 44px 34px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: bold;
+      color: #0aa7f0;
+      margin-bottom: 28px;
+    }
+
+    .step {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 25px;
+      line-height: 1.6;
+      margin: 0 0 18px;
+    }
+
+    .link-btn {
+      display: inline-block;
+      margin-bottom: 32px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #eef4ff;
+      color: #25dbeb;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      transition: 0.25s;
+    }
+
+    .link-btn:hover {
+      background: #dbeafe;
+      transform: translateY(-2px);
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      min-width: 150px;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 26px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .yes {
+      background: #04e59e;
+      color: white;
+    }
+
+    .no {
+      background: #475569;
+      color: white;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      opacity: 0.9;
+    }
+
+    .result {
+      font-size: 28px;
+      font-weight: bold;
+      line-height: 1.6;
+      color: #0f766e;
+    }
+
+    .danger {
+      color: #dc2626;
+    }
+
+    .warning {
+      color: #ca8a04;
+    }
+
+    .restart {
+      margin-top: 28px;
+      background: #e5e7eb;
+      color: #111827;
+      font-size: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 32px 20px;
+      }
+
+      h1 {
+        font-size: 21px;
+      }
+
+      button,
+      .link-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="logo">Pesticide Index Checker</div>
+
+      <div class="step" id="stepText">คำถามที่ 1</div>
+
+      <h1 id="questionText"></h1>
+
+      <a id="questionLink" class="link-btn" href="#" target="_blank">
+        ดูข้อมูลเพิ่มเติม
+      </a>
+
+      <div class="buttons" id="buttonArea"></div>
+    </div>
+  </div>
+
+  <script>
+    const pages = {
+      start: {
+        step: "คำถามที่ 1",
+        question: "เป็นวัตถุอันตรายทางการเกษตร ชนิดที่ 4 หรือไม่",
+        linkText: "ดูข้อมูลวัตถุอันตรายทางการเกษตร ชนิดที่ 4",
+        link: "https://food.fda.moph.go.th/media.php?id=783228253065322496&name=P460.pdf",
+        yes: "yes_q1",
+        no: "no_q1"
+      },
+
+      yes_q1: {
+        step: "คำถามที่ 2",
+        question: "มีปรากฎในบัญชีหมายเลข 4 หรือไม่",
+        linkText: "ดูบัญชีหมายเลข 4",
+        link: "https://food.fda.moph.go.th/media.php?id=783228253065322496&name=P460.pdf",
+        yesResult: "การค้นหาของคุณสิ้นสุดแล้ว",
+        no: "yes_q2"
+      },
+
+      yes_q2: {
+        step: "คำถามที่ 3",
+        question: "พบในประกาศ Codex Alimentarius Commission, Joint FAO/WHO Food Standards Programme หรือไม่",
+        linkText: "ดูประกาศ Codex Alimentarius Commission",
+        link: "https://www.fao.org/fao-who-codexalimentarius/codex-texts/dbs/pestres/pesticides/en/",
+        yesResult: "การค้นหาของคุณสิ้นสุดแล้ว",
+        no: "yes_q3"
+      },
+
+      yes_q3: {
+        step: "คำถามที่ 4",
+        question: "พบในประกาศ ASEAN EMRLs หรือไม่",
+        linkText: "ดูประกาศ ASEAN EMRLs",
+        link: "https://food.fda.moph.go.th/media.php?id=788224238371872768&name=ASEAN-MRLs%20.pdf",
+        yesResult: "การค้นหาของคุณสิ้นสุดแล้ว",
+        noResult: "ไม่สามารถพบสารพิษตกค้างตัวนี้ในอาหารได้",
+        noResultType: "danger"
+      },
+
+      no_q1: {
+        step: "คำถามที่ 2",
+        question: "พบค่าปรากฎในบัญชีหมายเลข 2 หรือไม่",
+        linkText: "ดูบัญชีหมายเลข 2",
+        link: "https://food.fda.moph.go.th/media.php?id=783228253065322496&name=P460.pdf",
+        yesResult: "การค้นหาของคุณสิ้นสุดแล้ว",
+        no: "no_q2"
+      },
+
+      no_q2: {
+        step: "คำถามที่ 3",
+        question: "พบค่าปรากฎใน Codex Alimentarius Commission, Joint FAO/WHO Food Standards Programme หรือไม่",
+        linkText: "ดูประกาศ Codex Alimentarius Commission",
+        link: "https://www.fao.org/fao-who-codexalimentarius/codex-texts/dbs/pestres/pesticides/en/",
+        yesResult: "การค้นหาของคุณสิ้นสุดแล้ว",
+        no: "no_q3"
+      },
+
+      no_q3: {
+        step: "คำถามที่ 4",
+        question: "พบในประกาศ ASEAN EMRLs หรือไม่",
+        linkText: "ดูประกาศ ASEAN EMRLs",
+        link: "https://food.fda.moph.go.th/media.php?id=788224238371872768&name=ASEAN-MRLs%20.pdf",
+        yesResult: "การค้นหาของคุณสิ้นสุดแล้ว",
+        no: "no_q4"
+      },
+
+      no_q4: {
+        step: "คำถามที่ 5",
+        question: "พบค่าในบัญชีหมายเลข 3 หรือไม่",
+        linkText: "ดูบัญชีหมายเลข 3",
+        link: "https://food.fda.moph.go.th/media.php?id=783228253065322496&name=P460.pdf",
+        yesResult: "การค้นหาของคุณสิ้นสุดแล้ว",
+        noResult: "พบได้ไม่เกินค่าดีฟอลต์ลิมิตสำหรับพืชและสัตว์ 0.01 มิลลิกรัมต่อกิโลกรัม",
+        noResultType: "warning"
+      }
+    };
+
+    let currentPage = "start";
+
+    const stepText = document.getElementById("stepText");
+    const questionText = document.getElementById("questionText");
+    const questionLink = document.getElementById("questionLink");
+    const buttonArea = document.getElementById("buttonArea");
+
+    function renderPage() {
+      const page = pages[currentPage];
+
+      stepText.textContent = page.step;
+      questionText.textContent = page.question;
+
+      questionLink.style.display = "inline-block";
+      questionLink.href = page.link;
+      questionLink.textContent = page.linkText;
+
+      buttonArea.innerHTML = `
+        <button class="yes" onclick="handleAnswer('yes')">ใช่</button>
+        <button class="no" onclick="handleAnswer('no')">ไม่ใช่</button>
+      `;
+    }
+
+    function handleAnswer(answer) {
+      const page = pages[currentPage];
+
+      if (answer === "yes") {
+        if (page.yesResult) {
+          showResult(page.yesResult);
+        } else {
+          currentPage = page.yes;
+          renderPage();
+        }
+      }
+
+      if (answer === "no") {
+        if (page.noResult) {
+          showResult(page.noResult, page.noResultType);
+        } else {
+          currentPage = page.no;
+          renderPage();
+        }
+      }
+    }
+
+    function showResult(message, type = "success") {
+      stepText.textContent = "ผลลัพธ์";
+      questionLink.style.display = "none";
+
+      let className = "result";
+
+      if (type === "danger") {
+        className += " danger";
+      }
+
+      if (type === "warning") {
+        className += " warning";
+      }
+
+      questionText.innerHTML = `
+        <div class="${className}">
+          ${message}
+        </div>
+      `;
+
+      buttonArea.innerHTML = `
+        <button class="restart" onclick="restart()">เริ่มใหม่</button>
+      `;
+    }
+
+    function restart() {
+      currentPage = "start";
+      renderPage();
+    }
+
+    renderPage();
+  </script>
+</body>
+</html>
